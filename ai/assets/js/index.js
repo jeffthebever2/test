@@ -1,24 +1,12 @@
 
-const API_KEYS_URL="groqapi.txt"
+const NOT_SET_UP="AI chat isn't set up on this site right now."
 let apiKeys=[]
 let apiKeyIndex=parseInt(localStorage.getItem("apiKeyIndex")||"-1",10)
-async function initApiKeys(){
-  const saved=localStorage.getItem("apiKeysJSON")
-  if(saved){
-    try{
-      apiKeys=JSON.parse(saved)
-      if(!Array.isArray(apiKeys)||apiKeys.length===0)throw 0
-    }catch{
-      localStorage.removeItem("apiKeysJSON")
-      return initApiKeys()
-    }
-  }else{
-    const res=await fetch(API_KEYS_URL)
-    if(!res.ok)return
-    const txt=await res.text()
-    apiKeys=txt.split(/\r?\n/).map(l=>l.trim()).filter(l=>l)
-    localStorage.setItem("apiKeysJSON",JSON.stringify(apiKeys))
-  }
+// A key in a public file can be read and used by anyone, so none ships with the
+// site. Until requests go through a server that holds the key, the page says so.
+function initApiKeys(){
+  localStorage.removeItem("apiKeysJSON")
+  localStorage.removeItem("apiKeyIndex")
 }
 function getNextApiKey(){
   if(!apiKeys.length)throw new Error("No API keys available")
@@ -337,6 +325,7 @@ sendMsg.addEventListener("click",()=>{
   if(isFetching){abortController.abort();abortController=null;isFetching=false;sendMsg.innerHTML='<i class="fas fa-arrow-up"></i>';document.querySelectorAll(".thinking-indicator").forEach(x=>x.remove());appendMessage("Request Cancelled.","ai");showToast("Request Cancelled.","info");return}
   const message=aiInput.value.trim()
   if(!message.replace(/\s/g,"").length)return
+  if(!apiKeys.length){showToast(NOT_SET_UP,"error");return}
   const sc=document.getElementById("suggestionsContainer")
   if(sc)sc.style.display="none"
   appendMessage(message,"user")
@@ -379,6 +368,7 @@ function regenerateResponse(regenPrompt,oldMessage,attempt=0){
   const MAX_ATTEMPTS=3
   if(window.speechSynthesis)window.speechSynthesis.cancel()
   if(isFetching)return
+  if(!apiKeys.length){showToast(NOT_SET_UP,"error");return}
   const ti=document.createElement("div")
   ti.classList.add("message","ai-message","thinking-indicator")
   ti.innerHTML='<span class="message-text" style="color: var(--color-focus);">Thinking<span class="thinking-dots"><span>.</span><span>.</span><span>.</span></span></span>'
