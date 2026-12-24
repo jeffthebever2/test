@@ -8,6 +8,17 @@ function initApiKeys(){
   localStorage.removeItem("apiKeysJSON")
   localStorage.removeItem("apiKeyIndex")
 }
+function showNotSetUp(){
+  const d=document.createElement("div")
+  d.className="message ai-message"
+  d.setAttribute("role","status")
+  d.innerHTML='<span class="message-text"></span>'
+  chatBody.appendChild(d)
+  d.firstChild.textContent=NOT_SET_UP
+  aiInput.disabled=true
+  aiInput.placeholder=NOT_SET_UP
+  sendMsg.disabled=true
+}
 function getNextApiKey(){
   if(!apiKeys.length)throw new Error("No API keys available")
   apiKeyIndex=(apiKeyIndex+1)%apiKeys.length
@@ -141,6 +152,7 @@ function showToast(msg,type="success",icon){
   if(!icon)icon=type
   const t=document.createElement("div")
   t.className=`toast show ${type}`
+  t.setAttribute("role",type==="error"?"alert":"status")
   const icons={
     success:'<i class="fa-solid fa-check-circle" style="margin-right: 8px;"></i>',
     error:'<i class="fa-solid fa-times-circle" style="margin-right: 8px;"></i>',
@@ -408,8 +420,9 @@ function regenerateResponse(regenPrompt,oldMessage,attempt=0){
     aiInput.disabled=false;sendMsg.innerHTML='<i class="fas fa-arrow-up"></i>'
   })
 }
-window.addEventListener("DOMContentLoaded",async()=>{
-  await initApiKeys()
+window.addEventListener("DOMContentLoaded",()=>{
+  initApiKeys()
+  if(!apiKeys.length){showNotSetUp();return}
   const welcomeMessage="Welcome! I'm here to assist you. Feel free to ask me anything."
   typeWriterEffect(welcomeMessage,"ai",false)
   messageHistory.push({role:"assistant",content:welcomeMessage})
